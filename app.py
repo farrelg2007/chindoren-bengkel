@@ -7,7 +7,6 @@ from dotenv import load_dotenv
 from sqlalchemy import inspect, text
 import os
 
-# Ensure environment variables from .env are loaded as early as possible
 load_dotenv()
 
 from models import db, User, Layanan, Merk, TipeKendaraan, Estimator, Testimoni

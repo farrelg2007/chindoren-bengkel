@@ -1,5 +1,5 @@
 # bengkel.py
-from flask import Blueprint, render_template, request, jsonify, redirect, url_for, flash, Response
+from flask import Blueprint, render_template, request, jsonify, redirect, url_for, flash, Response, session
 from flask_login import login_required, current_user
 from sqlalchemy import func, case
 from datetime import date, timedelta, datetime
@@ -144,6 +144,8 @@ def booking():
             )
             db.session.add(antrean_baru)
             db.session.commit()
+            if not current_user.is_authenticated:
+                session['guest_tracking_id'] = antrean_baru.id
             flash(f'Booking berhasil dibuat untuk {display_name}. Jadwal Anda: {tanggal_booking} {jam_booking}.', 'success')
             return redirect(url_for('bengkel.live_tracking', id=antrean_baru.id))
         except Exception:
@@ -152,6 +154,40 @@ def booking():
             return redirect(url_for('bengkel.booking'))
 
     return render_template('booking.html', layanan=layanan, kendaraan_list=kendaraan_list, default_name=default_name, default_phone=default_phone, default_vehicle=default_vehicle)
+
+
+@bengkel_bp.route('/cari-antrean', methods=['GET', 'POST'])
+def cari_antrean():
+    if request.method == 'POST':
+        plat_nomor = request.form.get('plat_nomor', '').strip()
+        if not plat_nomor:
+            flash('Plat nomor wajib diisi untuk mencari antrean.', 'danger')
+            return render_template('cari_antrean.html', plat_nomor='')
+
+        antrean = Antrean.query.filter(
+            Antrean.plat_nomor.ilike(plat_nomor),
+            Antrean.tanggal == date.today(),
+            Antrean.status.in_(['Menunggu', 'Sedang Dikerjakan'])
+        ).first()
+
+        if antrean:
+            return redirect(url_for('bengkel.live_tracking', id=antrean.id))
+
+        flash(f'Tidak ditemukan antrean aktif untuk plat nomor {plat_nomor} hari ini.', 'danger')
+        return render_template('cari_antrean.html', plat_nomor=plat_nomor)
+
+    return render_template('cari_antrean.html', plat_nomor='')
+
+
+@bengkel_bp.route('/tracking')
+def tracking():
+    guest_tracking_id = session.get('guest_tracking_id')
+    if guest_tracking_id:
+        return redirect(url_for('bengkel.live_tracking', id=guest_tracking_id))
+
+    flash('Silakan lakukan booking terlebih dahulu atau pilih layanan sebelum melihat status antrean.', 'warning')
+    return redirect(url_for('index'))
+
 
 @bengkel_bp.route('/tracking/<int:id>')
 def live_tracking(id):

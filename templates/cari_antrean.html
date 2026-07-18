@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Cari Antrean - Chindoren Bengkel{% endblock %}
+
+{% block content %}
+  <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="overflow-hidden rounded-[32px] border border-stone-200 bg-white/90 shadow-ambient backdrop-blur">
+      <div class="bg-gradient-to-r from-neutral-950 via-neutral-900 to-teal-950 px-8 py-8 text-white">
+        <p class="text-sm font-semibold uppercase tracking-[0.3em] text-teal-400">Cari Antrean</p>
+        <h1 class="mt-3 text-3xl font-semibold">Lacak antrean berdasarkan plat nomor</h1>
+        <p class="mt-3 max-w-2xl text-sm leading-7 text-stone-300">Masukkan plat nomor Anda untuk menemukan antrean aktif hari ini dan melihat status servis secara langsung.</p>
+      </div>
+      <div class="p-8">
+        <form method="POST" class="space-y-6">
+          <div>
+            <label for="plat_nomor" class="mb-2 block text-sm font-semibold text-stone-700">Plat Nomor</label>
+            <input id="plat_nomor" name="plat_nomor" required value="{{ plat_nomor }}" class="w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none transition focus:border-teal-500 focus:bg-white" placeholder="Contoh: B 1234 XYZ" />
+          </div>
+          <div>
+            <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-500/20 transition hover:-translate-y-0.5">Cari Antrean Saya</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
